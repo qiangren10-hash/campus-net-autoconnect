@@ -1,0 +1,13 @@
+# 本机配置（含账号密码）与日志
+config.json
+logs/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 打包产物缓存
+build/
+*.spec
