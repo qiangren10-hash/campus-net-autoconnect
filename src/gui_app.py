@@ -8,9 +8,15 @@ import subprocess
 import sys
 import threading
 import time
-import tkinter as tk
 import unicodedata
 from pathlib import Path
+
+if getattr(sys, "frozen", False):
+    _bundle = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    os.environ["TCL_LIBRARY"] = str(_bundle / "tcl" / "tcl8.6")
+    os.environ["TK_LIBRARY"] = str(_bundle / "tcl" / "tk8.6")
+
+import tkinter as tk
 from tkinter import messagebox, ttk
 
 import campus_net as cn
