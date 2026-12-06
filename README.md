@@ -54,8 +54,8 @@ python src/campus_net.py --logout            # 登出当前 IP
 | 字段 | 说明 | 默认值 |
 |---|---|---|
 | `Username` / `Password` | 校园网账号密码 | 空 |
-| `WifiName` | 自动连接的 WiFi SSID | 空（需填写） |
-| `PortalBase` | 认证门户地址 | 空（需填写） |
+| `WifiName` | 自动连接的 WiFi SSID | 本机 WiFi 名（界面填写） |
+| `PortalBase` | 认证门户地址 | 本机门户地址（界面填写） |
 | `AcId` | 认证接入标识 | `3` |
 | `IntervalSeconds` | 在线空闲检测间隔（秒） | `60` |
 | `BusyIntervalSeconds` | 系统繁忙时检测间隔（秒） | `600` |

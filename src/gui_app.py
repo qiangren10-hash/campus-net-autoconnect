@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Campus network auto connector with a small GUI."""
+"""Piggy anti-disconnect GUI."""
 
 import json
 import os
@@ -9,16 +9,17 @@ import sys
 import threading
 import time
 import tkinter as tk
+import unicodedata
 from pathlib import Path
 from tkinter import messagebox, ttk
 
 import campus_net as cn
 
 DEFAULT_CONFIG = {
-    "WifiName": "",
+    "WifiName": "DLU",
     "Username": "",
     "Password": "",
-    "PortalBase": "",
+    "PortalBase": "http://10.17.10.166",
     "AcId": "3",
     "Theme": "pro",
     "CheckUrl": "http://www.baidu.com",
@@ -135,13 +136,12 @@ class App:
         ttk.Entry(form, textvariable=self.pass_var, show="*", width=30).grid(row=1, column=1, sticky=tk.EW, pady=4)
 
         ttk.Label(form, text="WiFi 名称").grid(row=2, column=0, sticky=tk.W, pady=4)
-        self.wifi_var = tk.StringVar(value=self.config.get("WifiName", ""))
+        self.wifi_var = tk.StringVar(value=self.config.get("WifiName", "DLU"))
         ttk.Entry(form, textvariable=self.wifi_var, width=30).grid(row=2, column=1, sticky=tk.EW, pady=4)
 
         ttk.Label(form, text="登录网址").grid(row=3, column=0, sticky=tk.W, pady=4)
-        self.portal_var = tk.StringVar(value=self.config.get("PortalBase", ""))
+        self.portal_var = tk.StringVar(value=self.config.get("PortalBase", "http://10.17.10.166"))
         ttk.Entry(form, textvariable=self.portal_var, width=30).grid(row=3, column=1, sticky=tk.EW, pady=4)
-
         form.columnconfigure(1, weight=1)
 
         options = ttk.LabelFrame(main, text="运行选项", padding=10)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Auto connect to a campus network SRun portal."""
+"""Piggy anti-disconnect - campus network auto connector (SRun portal)."""
 
 import argparse
 import base64
@@ -9,10 +9,10 @@ import hmac
 import json
 import os
 import re
-import socket
 import subprocess
 import sys
 import time
+import unicodedata
 from ctypes import wintypes
 from datetime import datetime
 from pathlib import Path
@@ -200,7 +200,7 @@ def ensure_wifi(config, log):
 
 
 def portal_base(config):
-    return config.get("PortalBase", "").rstrip("/")
+    return config.get("PortalBase", "http://10.17.10.166").rstrip("/")
 
 
 def rad_user_info(config):
@@ -325,13 +325,7 @@ def login_once(config, client_ip, log):
     n = 200
     login_type = 1
     info = encode_info(
-        {
-            "username": username,
-            "password": password,
-            "ip": client_ip,
-            "acid": ac_id,
-            "enc_ver": "srun_bx1"
-        },
+        {"username": username, "password": password, "ip": client_ip, "acid": ac_id, "enc_ver": "srun_bx1"},
         token
     )
 
@@ -394,11 +388,11 @@ def login_once(config, client_ip, log):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Auto connect campus network")
+    parser = argparse.ArgumentParser(description="Piggy anti-disconnect")
     parser.add_argument("--once", action="store_true", help="run one check only")
     parser.add_argument("--verbose", action="store_true", help="print logs to console")
     parser.add_argument("--no-wifi", action="store_true", help="do not touch WiFi connection")
-    parser.add_argument("--relogin", action="store_true", help="force a login attempt even when online")
+    parser.add_argument("--relogin", action="store_true", help="force login even when online")
     parser.add_argument("--logout", action="store_true", help="logout current IP and exit")
     args = parser.parse_args()
 
@@ -408,10 +402,11 @@ def main():
     if args.logout:
         logout_once(config, log)
         return
+
     online_interval = max(10, int(config.get("IntervalSeconds", 60)))
     busy_interval = max(60, int(config.get("BusyIntervalSeconds", 600)))
     offline_interval = max(5, int(config.get("OfflineIntervalSeconds", 15)))
-    log("CampusNetAutoConnect started.")
+    log("Piggy anti-disconnect started.")
 
     while True:
         client_ip = get_client_ip(config)
