@@ -1,6 +1,6 @@
 # 猪猪防断联 · 校园网自动重连工具
 
-面向校园网 SRun 认证门户（DLU 场景）的自动保持在线小工具：后台定时检测在线状态，掉线后自动重连，支持图形界面与无界面后台模式。
+面向校园网 SRun 认证门户的自动保持在线小工具：后台定时检测在线状态，掉线后自动重连，支持图形界面与无界面后台模式。
 
 ## 功能
 
@@ -54,8 +54,8 @@ python src/campus_net.py --logout            # 登出当前 IP
 | 字段 | 说明 | 默认值 |
 |---|---|---|
 | `Username` / `Password` | 校园网账号密码 | 空 |
-| `WifiName` | 自动连接的 WiFi SSID | `DLU` |
-| `PortalBase` | 认证门户地址 | `http://10.17.10.166` |
+| `WifiName` | 自动连接的 WiFi SSID | 空（需填写） |
+| `PortalBase` | 认证门户地址 | 空（需填写） |
 | `AcId` | 认证接入标识 | `3` |
 | `IntervalSeconds` | 在线空闲检测间隔（秒） | `60` |
 | `BusyIntervalSeconds` | 系统繁忙时检测间隔（秒） | `600` |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Auto connect to the DLU campus network (SRun portal)."""
+"""Auto connect to a campus network SRun portal."""
 
 import argparse
 import base64
@@ -200,7 +200,7 @@ def ensure_wifi(config, log):
 
 
 def portal_base(config):
-    return config.get("PortalBase", "http://10.17.10.166").rstrip("/")
+    return config.get("PortalBase", "").rstrip("/")
 
 
 def rad_user_info(config):
@@ -394,7 +394,7 @@ def login_once(config, client_ip, log):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Auto connect DLU campus network")
+    parser = argparse.ArgumentParser(description="Auto connect campus network")
     parser.add_argument("--once", action="store_true", help="run one check only")
     parser.add_argument("--verbose", action="store_true", help="print logs to console")
     parser.add_argument("--no-wifi", action="store_true", help="do not touch WiFi connection")
