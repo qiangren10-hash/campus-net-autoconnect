@@ -27,7 +27,10 @@ campus-net-autoconnect/
 
 ## 直接使用（Windows）
 
-1. 打开 `dist/猪猪防断联.exe`
+最新打包版下载：[Releases · v1.1.0](https://github.com/qiangren10-hash/campus-net-autoconnect/releases/latest)
+（历史版本可在 Releases 页面选择，仓库 `dist/` 目录里也留有当前版本的可执行文件）
+
+1. 打开 `dist/猪猪防断联.exe`（或从 Releases 下载）
 2. 在界面填写校园网账号、密码（WiFi 名称、登录网址按本机环境确认）
 3. 点「保存并连接」；可勾选「开机自动运行」
 4. 「后台运行(省内存)」会关闭窗口并以无界面模式常驻
