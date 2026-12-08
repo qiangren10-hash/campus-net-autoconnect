@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Piggy anti-disconnect GUI."""
 
+import ctypes
 import json
 import os
 import queue
@@ -19,7 +20,32 @@ if getattr(sys, "frozen", False):
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-import campus_net as cn
+
+def _bundle_broken(exc):
+    """Handle a wiped PyInstaller extraction folder instead of a raw traceback."""
+    message = (
+        "程序的临时解压目录被系统清理了，导致启动失败。\n"
+        "正在自动重新启动，通常重新启动一次就能恢复正常。\n\n"
+        "如果反复出现，请把程序所在目录换成非系统盘临时目录。\n\n"
+        "详细信息：{}".format(exc)
+    )
+    try:
+        ctypes.windll.user32.MessageBoxW(None, message, "猪猪防断联", 0x10)
+    except Exception:
+        pass
+    try:
+        if getattr(sys, "frozen", False) and not os.environ.get("PIGGY_CHILD"):
+            os.environ["PIGGY_CHILD"] = "1"
+            os.execv(sys.executable, [sys.executable] + sys.argv[1:])
+    except Exception:
+        pass
+    os._exit(1)
+
+
+try:
+    import campus_net as cn
+except Exception as exc:  # pragma: no cover - depends on wiped temp folder
+    _bundle_broken(exc)
 
 DEFAULT_CONFIG = {
     "WifiName": "DLU",
@@ -75,6 +101,60 @@ def resource_path(name):
     if getattr(sys, "frozen", False):
         return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / name
     return Path(__file__).parent / name
+
+
+def child_environment():
+    """Build a clean environment for the background child process.
+
+    PyInstaller one-file mode extracts the bundle to %TEMP%\\_MEIxxxxxx and
+    passes that path to child processes through _PYI_* variables. A child that
+    inherits them reuses the parent's extraction folder, so the parent wiping
+    that folder on exit kills the child (missing base_library.zip) and keeps
+    the DLLs locked ("Failed to remove temporary directory").
+
+    Rebuilding the environment from scratch guarantees the child gets its own
+    extraction folder, and PYINSTALLER_RESET_ENVIRONMENT tells the bootloader
+    not to reuse the parent's.
+    """
+    keep = (
+        "PATH", "Path", "PATHEXT", "SYSTEMROOT", "SystemRoot", "WINDIR",
+        "windir", "COMSPEC", "TEMP", "TMP", "USERPROFILE", "APPDATA",
+        "LOCALAPPDATA", "PROGRAMFILES", "ProgramFiles", "ProgramFiles(x86)",
+        "COMMONPROGRAMFILES", "ProgramData", "HOMEDRIVE", "HOMEPATH",
+        "NUMBER_OF_PROCESSORS", "OS", "PROCESSOR_ARCHITECTURE",
+        "PROCESSOR_IDENTIFIER", "PROCESSOR_LEVEL", "PROCESSOR_REVISION",
+        "PSModulePath", "SESSIONNAME", "USERNAME", "USERDOMAIN",
+        "ALLUSERSPROFILE", "PUBLIC", "SystemDrive", "SystemRoot",
+    )
+    env = {}
+    for key in keep:
+        for variant in (key, key.upper(), key.lower()):
+            if variant in os.environ:
+                env[variant] = os.environ[variant]
+                break
+    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    env["PIGGY_CHILD"] = "1"
+    return env
+
+
+_MUTEX_HANDLE = None
+
+
+def acquire_single_instance(name):
+    global _MUTEX_HANDLE
+    try:
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.CreateMutexW(None, False, name)
+        if not handle:
+            return True
+        error = kernel32.GetLastError()
+        if error == 183:
+            kernel32.CloseHandle(handle)
+            return False
+        _MUTEX_HANDLE = handle
+        return True
+    except Exception:
+        return True
 
 
 def set_run_at_startup(enabled):
@@ -282,7 +362,11 @@ class App:
     def on_hide(self):
         self.apply_inputs()
         try:
-            subprocess.Popen([str(exe_path()), "--background"], creationflags=0x00000008)
+            subprocess.Popen(
+                [str(exe_path()), "--background"],
+                creationflags=0x00000008,
+                env=child_environment()
+            )
         except Exception as exc:
             messagebox.showerror("错误", "无法启动后台模式：{}".format(exc))
             return
@@ -294,6 +378,8 @@ class App:
 
 
 def run_headless():
+    if not acquire_single_instance(r"Local\PiggyWifiAutoBackground"):
+        return
     config = ensure_config()
     log = cn.make_logger(config, False)
     log("后台无界面模式已启动")
@@ -318,6 +404,8 @@ def run_headless():
 def main():
     if "--background" in sys.argv:
         run_headless()
+        return
+    if not acquire_single_instance(r"Local\PiggyWifiAutoGui"):
         return
     root = tk.Tk()
     App(root)

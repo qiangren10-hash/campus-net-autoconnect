@@ -64,6 +64,11 @@ python src/campus_net.py --logout            # 登出当前 IP
 | `TimeoutSeconds` | 请求超时（秒） | `6` |
 | `Md5Mode` | 摘要模式：`auto` / `hmac` / `plain` | `auto` |
 
+## 版本记录
+
+- 2026-12-08：修复打包版偶发启动失败——PyInstaller 单文件模式的临时解压目录被系统清理后，界面会给出提示并自动重启；后台子进程改用干净环境变量启动，各自独立解压，不再复用父进程目录而互相锁文件。
+- 2026-12-06：移除源码中硬编码的门户地址与 WiFi 名，改为运行时填写。
+
 ## 说明
 
 - 认证流程实现 SRun 门户的 `get_challenge` 挑战、XXTEA(`srun_bx1`) 加密与 chksum 校验。
